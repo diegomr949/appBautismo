@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Bautismo León 🦁</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#354c45">
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Familia · en camino</div>
+  <h1>Bautismo León 🦁</h1>
+  <div class="user-selector">
+    <label for="yo-select">Viendo como</label>
+    <select id="yo-select" onchange="actualizarVista()"></select>
+  </div>
+  <button class="refresh-btn" id="btn-refresh" onclick="cargarDatos()" title="Actualizar">↻</button>
+</header>
+
+<div id="offline-banner" class="offline-banner hidden">📡 Sin conexión — mostrando la última información guardada</div>
+
+<main id="main-scroll">
+
+  <!-- ALQUILER -->
+  <section class="view" id="view-cuentas">
+    <div class="card">
+      <h2>💰 Alquiler <span class="num mono" id="count-cuentas"></span></h2>
+      <div id="lista-cuentas" class="lista"></div>
+    </div>
+  </section>
+
+  <!-- GASTOS -->
+  <section class="view" id="view-gastos">
+    <div class="card">
+      <h2>💸 Gastos Comunes <span class="num mono" id="count-gastos"></span></h2>
+      <div id="resumen-saldos" class="saldos-box"></div>
+      <div id="desglose-categorias" class="mt-14"></div>
+      <div id="transferencias-sugeridas" class="mt-14"></div>
+      <div id="lista-gastos" class="lista mt-14"></div>
+
+      <div class="add-form">
+        <h4>Cargar nuevo gasto</h4>
+        <input type="text" id="gasto-desc" placeholder="Ej: Supermercado, Hielo...">
+        <input type="number" id="gasto-monto" placeholder="Monto total ($)" min="0">
+        <label>Categoría</label>
+        <select id="gasto-categoria">
+          <option value="Comida">Comida</option>
+          <option value="Nafta">Nafta</option>
+          <option value="Alquiler">Alquiler</option>
+          <option value="Varios">Varios</option>
+        </select>
+        <label>Pagó</label>
+        <select id="gasto-pagador"></select>
+        <label>Dividir entre</label>
+        <div id="gasto-involucrados" class="checkbox-group"></div>
+        <button class="btn btn-primary" onclick="agregarGasto()">Registrar gasto</button>
+      </div>
+
+      <div class="add-form">
+        <h4>Registrar pago directo (liquidar)</h4>
+        <label>Pagó</label>
+        <select id="liq-de"></select>
+        <label>Le pagó a</label>
+        <select id="liq-para"></select>
+        <input type="number" id="liq-monto" placeholder="Monto ($)" min="0">
+        <button class="btn btn-outline" onclick="agregarLiquidacion()">Registrar pago</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENÚ -->
+  <section class="view" id="view-menu">
+    <div class="card">
+      <h2>🍔 Menú <span class="num mono" id="count-menu"></span></h2>
+      <div id="lista-menu" class="lista"></div>
+      <div class="add-form">
+        <h4>Proponer plato</h4>
+        <select id="menu-momento">
+          <option value="Viernes Cena">Viernes Cena</option>
+          <option value="Sábado Almuerzo">Sábado Almuerzo</option>
+          <option value="Sábado Cena">Sábado Cena</option>
+          <option value="Domingo Almuerzo">Domingo Almuerzo</option>
+          <option value="Domingo Cena">Domingo Cena</option>
+        </select>
+        <input type="text" id="menu-plato" placeholder="¿Qué comemos?">
+        <button class="btn btn-primary" onclick="agregarMenu()">Proponer plato</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOGÍSTICA -->
+  <section class="view" id="view-logistica">
+    <div class="card">
+      <div class="flex-between">
+        <h2>📦 Logística <span class="num mono" id="count-logistica"></span></h2>
+      </div>
+      <button class="btn btn-outline small-btn" id="btn-filtro-tareas" onclick="toggleFiltroTareas()" style="margin-bottom:12px;">Ver mis tareas</button>
+      <div id="lista-logistica" class="lista"></div>
+      <div class="add-form">
+        <h4>Anotar ítem</h4>
+        <input type="text" id="log-item" placeholder="Ej: Disco de arado / Pañales">
+        <select id="log-categoria">
+          <option value="Utensilio">Utensilio</option>
+          <option value="Mercadería">Mercadería</option>
+          <option value="Bebida">Bebida</option>
+          <option value="Kit Bebé">Kit Bebé</option>
+        </select>
+        <label>Cantidad necesaria</label>
+        <input type="number" id="log-cantidad" value="1" min="1">
+        <label>Prioridad</label>
+        <select id="log-prioridad">
+          <option value="Alta">Alta — antes del viaje</option>
+          <option value="Media" selected>Media</option>
+          <option value="Baja">Baja — se resuelve allá</option>
+        </select>
+        <button class="btn btn-primary" onclick="agregarLogistica()">Anotar ítem</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabbar">
+  <button class="tab-btn active" data-view="cuentas" onclick="cambiarVista('cuentas')">
+    <span class="icon">💰</span>Alquiler
+  </button>
+  <button class="tab-btn" data-view="gastos" onclick="cambiarVista('gastos')">
+    <span class="icon">💸</span>Gastos Comunes
+  </button>
+  <button class="tab-btn" data-view="menu" onclick="cambiarVista('menu')">
+    <span class="icon">🍔</span>Menú
+  </button>
+  <button class="tab-btn" data-view="logistica" onclick="cambiarVista('logistica')">
+    <span class="icon">📦</span>Logística
+  </button>
+</nav>
+
+<div id="pull-indicator" class="pull-indicator hidden">↻</div>
+<div id="loader" class="loader-overlay hidden"><div class="spinner"></div></div>
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
