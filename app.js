@@ -1,4 +1,4 @@
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx2wavYI2guAZs7VtRQLuaQEaJuun93C92Q5f2nqsoVYarGoH_FWE3bgZJ_3-mVxl5j/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxkU_DGHku9Shei92Ex-0C4n22mvNwqmXJnFThG232pvVRYsf1v08go1570RXh4vFNQ/exec';
 
 // === CONFIGURA TUS USUARIOS AQUÍ ===
 const USUARIOS = ["Ale", "Diego", "Eduardo", "Jose", "Monica", "Roxi", "Yesi"];
