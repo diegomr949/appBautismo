@@ -412,3 +412,24 @@ input:focus,select:focus{outline:none;border-color:var(--amber);}
 @media (min-width:600px){
   header h1{font-size:2.3rem;}
 }
+
+/* ---------- Overlay de Bienvenida ---------- */
+.welcome-overlay {
+  position: fixed; inset: 0; background: var(--cream);
+  display: flex; justify-content: center; align-items: center;
+  z-index: 2000; padding: 20px; text-align: center;
+}
+.welcome-card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 30px 20px;
+  box-shadow: var(--shadow); width: 100%; max-width: 320px;
+  animation: fadeUp 0.5s ease both;
+}
+.welcome-card h2 { color: var(--rust); font-weight: 900; margin-bottom: 4px; display: block;}
+.welcome-card p { color: var(--ink-soft); font-size: 0.85rem; margin-bottom: 20px; }
+.welcome-select {
+  width: 100%; padding: 14px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--amber); font-size: 1.1rem; text-align: center;
+  background: #fff; font-family: 'Fraunces', serif; color: var(--ink);
+  outline: none;
+}

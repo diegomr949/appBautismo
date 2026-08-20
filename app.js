@@ -28,16 +28,19 @@ function esc(str) {
 
 function inicializarDropdowns() {
     const selectorYo = document.getElementById('yo-select');
+    const selectorWelcome = document.getElementById('welcome-select'); // NUEVO
     const selectorGastoPagador = document.getElementById('gasto-pagador');
     const selectorLiqDe = document.getElementById('liq-de');
     const selectorLiqPara = document.getElementById('liq-para');
     const divInvolucrados = document.getElementById('gasto-involucrados');
 
     let checksHTML = '';
+    let optionsHTML = '<option value="" disabled selected>-- Seleccioná tu nombre --</option>'; // NUEVO
 
     USUARIOS.forEach((u) => {
         const opt = `<option value="${esc(u)}">${esc(u)}</option>`;
         selectorYo.innerHTML += opt;
+        optionsHTML += opt; // NUEVO
         selectorGastoPagador.innerHTML += opt;
         selectorLiqDe.innerHTML += opt;
         selectorLiqPara.innerHTML += opt;
@@ -45,10 +48,44 @@ function inicializarDropdowns() {
     });
 
     divInvolucrados.innerHTML = checksHTML;
+    selectorWelcome.innerHTML = optionsHTML; // NUEVO
 
     const guardado = localStorage.getItem('bautismo_yo');
-    if (guardado && USUARIOS.includes(guardado)) selectorYo.value = guardado;
-    selectorYo.addEventListener('change', () => localStorage.setItem('bautismo_yo', selectorYo.value));
+    const overlay = document.getElementById('welcome-overlay');
+
+    // Lógica para mostrar u ocultar la pantalla de bienvenida
+    if (guardado && USUARIOS.includes(guardado)) {
+        selectorYo.value = guardado;
+        overlay.classList.add('hidden'); // Ya entró antes, ocultar pantalla
+    } else {
+        overlay.classList.remove('hidden'); // Primera vez, mostrar pantalla
+    }
+
+    selectorYo.addEventListener('change', () => {
+        localStorage.setItem('bautismo_yo', selectorYo.value);
+        actualizarVista();
+    });
+}
+
+// NUEVA FUNCIÓN: Se ejecuta al tocar "Entrar" en la bienvenida
+function entrarApp() {
+    const selectorWelcome = document.getElementById('welcome-select');
+    const seleccion = selectorWelcome.value;
+    
+    if (!seleccion) {
+        mostrarToast('Por favor, seleccioná tu nombre para continuar', 'error');
+        return;
+    }
+    
+    // Guardar elección
+    localStorage.setItem('bautismo_yo', seleccion);
+    document.getElementById('yo-select').value = seleccion;
+    
+    // Ocultar pantalla de bienvenida
+    document.getElementById('welcome-overlay').classList.add('hidden');
+    
+    // Refrescar vistas por si afecta "Mis Tareas"
+    actualizarVista();
 }
 
 function getYo() { return document.getElementById('yo-select').value; }
