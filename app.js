@@ -1,4 +1,4 @@
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxkU_DGHku9Shei92Ex-0C4n22mvNwqmXJnFThG232pvVRYsf1v08go1570RXh4vFNQ/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxhXH1D0M2dOL6Ov57sTNe5_OJLiHFO3b_L8J0DMbA9hvbovFLIDgK6Qx5KOLACj5Su/exec';
 
 // === CONFIGURA TUS USUARIOS AQUÍ ===
 const USUARIOS = ["Ale", "Diego", "Eduardo", "Jose", "Monica", "Roxi", "Yesi"];
@@ -165,6 +165,13 @@ function renderAll() {
     renderGastos(datosGlobales.gastos, datosGlobales.liquidaciones);
     renderMenu(datosGlobales.menu);
     renderLogistica(datosGlobales.logistica);
+    
+    // NUEVO: Refrescar vistas privadas si el panel está desbloqueado
+    const adminContent = document.getElementById('admin-content');
+    if (adminContent && !adminContent.classList.contains('hidden')) {
+        renderCabanas(datosGlobales.cabanas);
+        renderAsado(datosGlobales.asado);
+    }
 }
 
 // ================= ALQUILER =================
@@ -606,3 +613,88 @@ function initPullToRefresh() {
         pulling = false;
     });
 }
+
+// --- CONFIGURACIÓN DE SEGURIDAD ---
+const EMAILS_ADMIN = ["diegomr949@gmail.com", "yesicaponcepaiva@gmail.com"]; 
+
+// Callback que ejecuta Google al loguearse con éxito
+function handleCredentialResponse(response) {
+    const data = decodificarJWT(response.credential);
+    
+    if (EMAILS_ADMIN.includes(data.email)) {
+        mostrarToast('¡Acceso autorizado!', 'ok');
+        document.getElementById('login-container').classList.add('hidden');
+        document.getElementById('admin-content').classList.remove('hidden');
+        // Renderizar datos de las nuevas secciones
+        renderCabanas(datosGlobales.cabanas);
+        renderAsado(datosGlobales.asado);
+    } else {
+        mostrarToast('Acceso denegado. Email no autorizado.', 'error');
+    }
+}
+
+// Función para abrir el token (JWT) sin librerías externas
+function decodificarJWT(token) {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(''));
+    return JSON.parse(jsonPayload);
+}
+
+// --- RENDERIZADO PRIVADO ---
+function renderCabanas(cabanas = []) {
+    const contenedor = document.getElementById('lista-cabanas');
+    contenedor.innerHTML = '';
+    
+    // Agrupamos por cabaña para mostrarlo ordenado
+    const agrupado = [1,2,3,4,5,6].map(num => `Cabaña ${num}`);
+    
+    agrupado.forEach(cabNombre => {
+        const asignaciones = cabanas.filter(c => c.Cabana === cabNombre);
+        let ocupantesHTML = asignaciones.length > 0 
+            ? asignaciones.map(a => `<span class="resp-chip">${esc(a.Ocupantes)} <button class="chip-x" onclick="borrarCabana('${a.ID}')">×</button></span>`).join('')
+            : '<small style="color:var(--ink-soft);">Vacía</small>';
+            
+        contenedor.innerHTML += `
+            <div class="list-item" style="flex-direction:column; align-items:flex-start;">
+                <strong>${cabNombre}</strong>
+                <div class="resp-chips" style="margin-top:6px;">${ocupantesHTML}</div>
+            </div>`;
+    });
+}
+
+function renderAsado(asado = []) {
+    const contenedor = document.getElementById('lista-asado');
+    contenedor.innerHTML = '';
+    asado.forEach(a => {
+        const comprado = a.Comprado === 'Si';
+        contenedor.innerHTML += `
+            <div class="list-item ${comprado ? 'listo' : ''}">
+                <span style="${comprado ? 'text-decoration:line-through; color:gray;' : ''}">${esc(a.Item)}</span>
+                <div>
+                    ${!comprado ? `<button class="btn-mini" onclick="marcarCompradoAsado('${esc(a.ID)}')">Marcar Comprado</button>` : '✅'}
+                    <button class="btn-delete" onclick="borrarAsado('${esc(a.ID)}')">🗑</button>
+                </div>
+            </div>`;
+    });
+}
+
+// --- POST DATA ---
+function asignarCabana() {
+    const cabana = document.getElementById('cabana-numero').value;
+    const ocupantes = document.getElementById('cabana-ocupantes').value;
+    if(!ocupantes) return;
+    postData({ action: 'addCabana', payload: { cabana, ocupantes } });
+}
+
+function agregarItemAsado() {
+    const item = document.getElementById('asado-item').value;
+    if(!item) return;
+    postData({ action: 'addAsado', payload: { item } });
+}
+
+function borrarCabana(id) { postData({ action: 'deleteCabana', payload: { id } }); }
+function borrarAsado(id) { postData({ action: 'deleteAsado', payload: { id } }); }
+function marcarCompradoAsado(id) { postData({ action: 'checkAsado', payload: { id } }); }

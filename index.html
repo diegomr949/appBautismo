@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#8a4a1f">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <!-- OVERLAY DE BIENVENIDA -->
@@ -47,11 +48,9 @@
       <a href="https://maps.app.goo.gl/2X3AgpJPWu5stZUY8" class="btn btn-outline" style="text-align:center; text-decoration:none; display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px 4px;" target="_blank">
         <span style="font-size:1.2rem;">⛪</span> <span style="font-size:0.75rem;">Iglesia</span>
       </a>
-      <!-- Reemplazá el # por tu link de Spotify -->
       <a href="https://open.spotify.com/playlist/771v9gLpb6YRG3si9LNeFd?pt=553fa07c7c8e54c36d646351a5644822" class="btn" style="background:#1DB954; color:white; text-align:center; text-decoration:none; display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px 4px; border:none;" target="_blank">
         <span style="font-size:1.2rem;">🎵</span> <span style="font-size:0.75rem;">Playlist</span>
       </a>
-      <!-- Reemplazá el # por tu link de Google Fotos -->
       <a href="https://photos.app.goo.gl/eKrtnn6ZAvJjmT2w5" class="btn" style="background:#F4B400; color:white; text-align:center; text-decoration:none; display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px 4px; border:none;" target="_blank">
         <span style="font-size:1.2rem;">📸</span> <span style="font-size:0.75rem;">Fotos</span>
       </a>
@@ -155,6 +154,55 @@
     </div>
   </section>
 
+  <!-- SECCIÓN PRIVADA (ADMIN) -->
+  <section class="view" id="view-privado">
+    <div class="card" id="login-container">
+      <h2>🔒 Área Privada</h2>
+      <p class="mono" style="font-size: 0.8rem; color: var(--ink-soft); margin-bottom: 15px;">
+        Acceso exclusivo para organización.
+      </p>
+      
+      <!-- Botón de Google OAuth -->
+      <div id="g_id_onload"
+           data-client_id="529814487403-1096s5573l03t490sd6cqiipigm926b6.apps.googleusercontent.com"
+           data-callback="handleCredentialResponse"
+           data-auto_prompt="false">
+      </div>
+      <div class="g_id_signin" data-type="standard" data-theme="outline" data-size="large"></div>
+    </div>
+
+    <!-- CONTENIDO DESBLOQUEADO (Cabañas y Asado) -->
+    <div id="admin-content" class="hidden">
+      
+      <div class="card mt-14">
+        <h2>🏕️ Cabañas (25 personas)</h2>
+        <div id="lista-cabanas" class="lista"></div>
+        <div class="add-form mt-14">
+          <select id="cabana-numero">
+            <option value="Cabaña 1">Cabaña 1</option>
+            <option value="Cabaña 2">Cabaña 2</option>
+            <option value="Cabaña 3">Cabaña 3</option>
+            <option value="Cabaña 4">Cabaña 4</option>
+            <option value="Cabaña 5">Cabaña 5</option>
+            <option value="Cabaña 6">Cabaña 6</option>
+          </select>
+          <input type="text" id="cabana-ocupantes" placeholder="Ej: Eduardo, Monica, Ale...">
+          <button class="btn btn-primary" onclick="asignarCabana()">Asignar a Cabaña</button>
+        </div>
+      </div>
+
+      <div class="card mt-14">
+        <h2>🥩 Asado Sábado (25 personas)</h2>
+        <div id="lista-asado" class="lista"></div>
+        <div class="add-form mt-14">
+          <input type="text" id="asado-item" placeholder="Ej: 5kg Vacío, 3kg Chorizo...">
+          <button class="btn btn-primary" onclick="agregarItemAsado()">Agregar a la lista</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
 </main>
 
 <nav class="tabbar">
@@ -162,13 +210,16 @@
     <span class="icon">💰</span>Alquiler
   </button>
   <button class="tab-btn" data-view="gastos" onclick="cambiarVista('gastos')">
-    <span class="icon">💸</span>Gastos Comunes
+    <span class="icon">💸</span>Gastos
   </button>
   <button class="tab-btn" data-view="menu" onclick="cambiarVista('menu')">
     <span class="icon">🍔</span>Menú
   </button>
   <button class="tab-btn" data-view="logistica" onclick="cambiarVista('logistica')">
     <span class="icon">📦</span>Logística
+  </button>
+  <button class="tab-btn" data-view="privado" onclick="cambiarVista('privado')">
+    <span class="icon">🔒</span>Admin
   </button>
 </nav>
 
